@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .PodName }}
+  namespace: {{ .Namespace }}
+spec:
+  serviceAccountName: {{ .ServiceAccount }}
+  containers:
+  - name: main
+    image: {{ .Image }}
+    imagePullPolicy: {{ .ImagePullPolicy }}
+    command: [sh, -c, "sleep infinity"]
+    {{- if .Env }}
+    env:
+    {{- range $key, $value := .Env }}
+    - name: {{ $key }}
+      value: "{{ $value }}"
+    {{- end }}
+    {{- end }}
+    envFrom:
+    - secretRef:
+        name: {{ .Secret }}
+    resources:
+      requests:
+        cpu: {{ .Resources.CPU }}
+        memory: {{ .Resources.Memory }}
