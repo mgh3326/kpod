@@ -17,7 +17,11 @@ var createCmd = &cobra.Command{
 	Use:   "create",
 	Short: "Create development Pod",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		cfg, err := config.Load(config.DefaultDir())
+		configDir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
+		cfg, err := config.Load(configDir)
 		if err != nil {
 			return err
 		}

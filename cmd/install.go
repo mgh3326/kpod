@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/mgh3326/kpod/pkg/config"
 	"github.com/mgh3326/kpod/pkg/kube"
@@ -12,7 +13,11 @@ var installCmd = &cobra.Command{
 	Use:   "install",
 	Short: "Bootstrap Pod environment (packages, dotfiles)",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		cfg, err := config.Load(config.DefaultDir())
+		configDir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
+		cfg, err := config.Load(configDir)
 		if err != nil {
 			return err
 		}
@@ -31,9 +36,9 @@ var installCmd = &cobra.Command{
 		// Upload dotfiles
 		if len(cfg.Dotfiles) > 0 {
 			fmt.Println("Uploading dotfiles...")
-			dotfilesDir := config.DefaultDir() + "/dotfiles"
+			dotfilesDir := filepath.Join(configDir, "dotfiles")
 			for _, df := range cfg.Dotfiles {
-				src := dotfilesDir + "/" + df.Src
+				src := filepath.Join(dotfilesDir, df.Src)
 				dest := podName + ":" + df.Dest
 				fmt.Printf("  %s → %s\n", df.Src, df.Dest)
 				if err := k.Cp(src, dest); err != nil {
@@ -46,7 +51,6 @@ var installCmd = &cobra.Command{
 		return nil
 	},
 }
-
 func init() {
 	rootCmd.AddCommand(installCmd)
 }

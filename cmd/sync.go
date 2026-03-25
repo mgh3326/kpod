@@ -16,7 +16,11 @@ var syncCmd = &cobra.Command{
 	Short: "Sync local code to Pod via tar-pipe",
 	Args:  cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		cfg, err := config.Load(config.DefaultDir())
+		configDir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
+		cfg, err := config.Load(configDir)
 		if err != nil {
 			return err
 		}

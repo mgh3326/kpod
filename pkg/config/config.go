@@ -47,11 +47,13 @@ func (c *Config) PodName() string {
 	return c.User + "-job"
 }
 
-func DefaultDir() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".kpod")
+func DefaultDir() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("cannot determine home directory: %w", err)
+	}
+	return filepath.Join(home, ".kpod"), nil
 }
-
 func Load(dir string) (*Config, error) {
 	cfg := &Config{
 		ImagePullPolicy: "Always",

@@ -14,7 +14,11 @@ var cpCmd = &cobra.Command{
 	Short: "Copy files to/from Pod (prefix 'pod:' for remote paths)",
 	Args:  cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		cfg, err := config.Load(config.DefaultDir())
+		configDir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
+		cfg, err := config.Load(configDir)
 		if err != nil {
 			return err
 		}

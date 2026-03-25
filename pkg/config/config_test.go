@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -92,5 +93,18 @@ func TestPodName(t *testing.T) {
 	cfg := &Config{User: "robin"}
 	if cfg.PodName() != "robin-job" {
 		t.Errorf("expected 'robin-job', got '%s'", cfg.PodName())
+	}
+}
+
+func TestDefaultDir(t *testing.T) {
+	dir, err := DefaultDir()
+	if err != nil {
+		t.Fatalf("DefaultDir failed: %v", err)
+	}
+	if !filepath.IsAbs(dir) {
+		t.Errorf("DefaultDir should return absolute path, got '%s'", dir)
+	}
+	if !strings.HasSuffix(dir, ".kpod") {
+		t.Errorf("DefaultDir should end with .kpod, got '%s'", dir)
 	}
 }

@@ -16,7 +16,10 @@ var initCmd = &cobra.Command{
 	Use:   "init",
 	Short: "Initialize kpod configuration",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		dir := config.DefaultDir()
+		dir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
 		reader := bufio.NewReader(os.Stdin)
 
 		prompt := func(label, defaultVal string) string {

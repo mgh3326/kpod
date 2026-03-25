@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/mgh3326/kpod/pkg/config"
 	"github.com/mgh3326/kpod/pkg/kube"
@@ -15,7 +16,11 @@ var setupCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		appName := args[0]
 
-		cfg, err := config.Load(config.DefaultDir())
+		configDir, err := config.DefaultDir()
+		if err != nil {
+			return err
+		}
+		cfg, err := config.Load(configDir)
 		if err != nil {
 			return err
 		}
@@ -28,6 +33,14 @@ var setupCmd = &cobra.Command{
 		remoteDir := app.RemoteDir
 		if remoteDir == "" {
 			remoteDir = "/root/" + app.Name
+		}
+
+		// Safety guard: ensure remoteDir is absolute and under /root/
+		if !strings.HasPrefix(remoteDir, "/root/") {
+			return fmt.Errorf("remote_dir must be under /root/, got '%s'", remoteDir)
+		}
+		if remoteDir == "/root/" || remoteDir == "/root" {
+			return fmt.Errorf("remote_dir cannot be /root/ itself")
 		}
 
 		k := &kube.Kubectl{Context: cfg.Context, Namespace: cfg.Namespace, Verbose: verbose}
