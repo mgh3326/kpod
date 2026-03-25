@@ -1,3 +1,4 @@
 kpod
 *.exe
 .DS_Store
+.worktrees/
