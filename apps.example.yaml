@@ -1,0 +1,10 @@
+# App config example — copy to ~/.kpod/apps/<name>.yaml
+name: myapp
+repo: ""
+submodules: false
+remote_dir: /root/myapp
+local_dir: ""
+env: {}
+ports:
+  - 3000
+post_setup: []

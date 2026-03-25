@@ -1,0 +1,13 @@
+# Global kpod config — copy to ~/.kpod/config.yaml
+context: ""
+namespace: ""
+user: ""
+image: ""
+image_pull_policy: Always
+secret: ""
+service_account: ""
+resources:
+  cpu: 200m
+  memory: 500Mi
+dotfiles: []
+install: []
